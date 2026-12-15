@@ -33,6 +33,7 @@ export class ArchivedSessionCleaner {
    *   registry: any,
    *   activity: (sessionId: string) => Promise<readonly any[]>,
    *   residents?: { isResident?: (sessionId: string) => boolean, canEvict?: (sessionId: string) => boolean, evict: (sessionId: string) => Promise<void> },
+   *   notifyRemoved?: (sessionId: string) => void,
    *   logger?: { warn?: (...args: unknown[]) => void, info?: (...args: unknown[]) => void },
    *   now?: () => number,
    * }} dependencies live host services and policy callbacks.
@@ -42,6 +43,7 @@ export class ArchivedSessionCleaner {
     this.registry = dependencies.registry
     this.activity = dependencies.activity
     this.residents = dependencies.residents ?? { evict: async () => {}, isResident: () => false, canEvict: () => true }
+    this.notifyRemoved = dependencies.notifyRemoved
     this.logger = dependencies.logger
     this.now = dependencies.now ?? Date.now
     this.queue = Promise.resolve()
@@ -399,6 +401,9 @@ export class ArchivedSessionCleaner {
     }
     if (this.registry.pinnedSessionIds.includes(sessionId)) await this.registry.unpinSession(sessionId)
     if (this.registry.archivedSessionIds.includes(sessionId)) await this.registry.unarchiveSession(sessionId)
+    // A cold archived session never emits session/disposed. Tell every connected
+    // client to drop its cached summary after the Host no longer accounts for it.
+    this.notifyRemoved?.(sessionId)
   }
 
   /** Overridable filesystem hook used by fault-injection tests. */

@@ -32,6 +32,8 @@
 
 只在会话仍处于归档状态且没有运行中的工作时允许删除。刚归档的会话可能仍驻留在 DSH 的内存会话表中。此时必须先由 DSH 自己的 `agentLoop.lifecycle(<会话 ID>)` 生命周期完成卸载：它会等待空闲、关闭日志写入句柄并从 Agent/Session 注册表移除该会话。该步骤由 `0.3.0-rc.2` 已验证的内部效果标签定位，若缺失或不唯一，插件会拒绝继续，不写操作日志也不移动文件。释放后才重新读取状态并进入隔离流程；因此成功删除的会话不会作为“未分组”会话残留到列表。
 
+已经冷下来的旧归档会话没有可卸载的实时 Agent。插件在移除其工作区归属、固定和归档状态后，会通过 DSH 的 `api-session/removed` 事件主动让所有已连接界面丢弃缓存摘要；不要仅依赖实时 Agent 的 `session/disposed` 事件来刷新列表。
+
 ### 失败与恢复
 
 删除操作先写一份不含对话正文的操作日志，再把整个会话目录移动到会话存储根目录同级的 `.archived-session-cleaner/trash/` 隔离。确认后即使 DSH 窗口关闭或客户端断开，下次加载也会继续处理尚未完成的明确删除。
@@ -69,6 +71,7 @@ npm run test:real
 - Client：`client.js` 注册 `sidebar.workspaces.session.menu.item` 菜单项和 `shell.overlay` 确认框。
 - 存储：`src/cleaner.js` 协调驻留释放、隔离与工作区清理，`src/path-safety.js` 校验后端路径，`src/journal.js` 管理操作日志。
 - 驻留释放：`src/resident.js` 是唯一读取该版本 Cordis/AgentLoop 内部生命周期标识的适配器。
+- 摘要移除：`src/cleaner.js` 完成归属清理后调用通知回调，`index.js` 将其转发为 `api-session/removed`；该通知失败时保留待恢复操作日志并允许重试。
 - 脚本：`scripts/real-backend-integration.mjs` 为可选真实后端测试，`scripts/run-real-backend.mjs` 通过当前 DSH 的 Electron Node 启动它。
 
 ## 许可证

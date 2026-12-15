@@ -169,6 +169,7 @@ export async function createFixture(t, options = {}) {
     fixture.sessions = overrides.sessions ?? fixture.sessions ?? new Map()
     fixture.agents = overrides.agents ?? fixture.agents ?? new Map()
     fixture.activity = overrides.activity ?? fixture.activity ?? (async () => [])
+    if (!Array.isArray(fixture.notifications)) fixture.notifications = []
     fixture.logs = []
     fixture.logger = { warn: (...args) => fixture.logs.push(args.map(String).join(' ')) }
     fixture.cleaner = new Cleaner({
@@ -185,6 +186,7 @@ export async function createFixture(t, options = {}) {
           fixture.agents.delete(id)
         },
       },
+      notifyRemoved: overrides.notifyRemoved ?? (id => fixture.notifications.push(id)),
       logger: fixture.logger,
       now: () => Date.parse('2026-12-15T00:00:00Z'),
       ...overrides.dependencies,

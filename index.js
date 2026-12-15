@@ -19,6 +19,7 @@ export function apply(ctx) {
     registry: ctx.workspaceRegistry,
     activity: sessionId => ctx.waterfall('workspace/session-activity', { sessionId }, () => Promise.resolve([])),
     residents,
+    notifyRemoved: sessionId => { ctx.emit('api-session/removed', sessionId) },
     logger: ctx.logger,
   })
   const handler = createRpcHandler(cleaner, { logger: ctx.logger })

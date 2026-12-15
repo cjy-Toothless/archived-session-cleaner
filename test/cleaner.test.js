@@ -28,6 +28,7 @@ test('deletes only the archived target, preserves neighbor order and never touch
   assert.deepEqual(f.registry.pinnedSessionIds, [])
   assert.deepEqual(f.registry.workspaces.map(w => w.id), ['ws-1', 'ws-2'])
   assert.deepEqual(f.calls, [`detach:ws-1:${IDS.a}`, `unarchive:${IDS.a}`])
+  assert.deepEqual(f.notifications, [IDS.a])
   assert.deepEqual(await new JournalStore(state).list(), { records: [], invalid: [] })
   assert.deepEqual(await readdir(state.trashDir), [])
   assert.equal(f.logs.length, 0)
@@ -202,8 +203,47 @@ test('a failed rename removes intent and leaves the source untouched', async (t)
   assert.equal(await exists(join(f.root, f.projectDirName, IDS.a, 'session.v4.jsonl.zstd')), true)
   assert.deepEqual(f.registry.archivedSessionIds, [IDS.a, IDS.b, IDS.d])
   assert.equal(f.calls.length, 0)
+  assert.deepEqual(f.notifications, [])
   assert.deepEqual(await new JournalStore(stateFor(f)).list(), { records: [], invalid: [] })
   assert.equal(f.logs.some(line => line.includes('disk busy')), false)
+})
+
+test('a cold archived deletion tells connected clients to remove the cached summary after catalog cleanup', async (t) => {
+  const f = await createDefaultFixture(t)
+  f.calls.length = 0
+  f.notifications.length = 0
+  f.cleaner = f.make(ArchivedSessionCleaner, {
+    notifyRemoved: (id) => {
+      f.calls.push(`removed:${id}`)
+      f.notifications.push(id)
+    },
+  })
+  assert.equal(f.sessions.has(IDS.a) || f.agents.has(IDS.a), false, 'the target is cold')
+  await f.cleaner.delete(IDS.a)
+  assert.deepEqual(f.calls, [`detach:ws-1:${IDS.a}`, `unarchive:${IDS.a}`, `removed:${IDS.a}`])
+  assert.deepEqual(f.notifications, [IDS.a])
+})
+
+test('a notification failure leaves retryable cleanup state and a retry delivers removal', async (t) => {
+  const f = await createDefaultFixture(t)
+  f.notifications.length = 0
+  let fail = true
+  f.cleaner = f.make(ArchivedSessionCleaner, {
+    notifyRemoved: (id) => {
+      if (fail) {
+        fail = false
+        throw new Error('client event bus unavailable')
+      }
+      f.notifications.push(id)
+    },
+  })
+  await assert.rejects(f.cleaner.delete(IDS.a), e => e.code === 'cleanup-failed' && e.retryable === true)
+  assert.deepEqual(f.registry.archivedSessionIds, [IDS.b, IDS.d])
+  assert.deepEqual(f.notifications, [])
+  assert.equal((await new JournalStore(stateFor(f)).list()).records.length, 1)
+  assert.deepEqual(await f.cleaner.delete(IDS.a), { sessionId: IDS.a, resumed: true })
+  assert.deepEqual(f.notifications, [IDS.a])
+  assert.deepEqual(await new JournalStore(stateFor(f)).list(), { records: [], invalid: [] })
 })
 
 test('a failure after quarantine is resumable and retry finishes the same deletion', async (t) => {
