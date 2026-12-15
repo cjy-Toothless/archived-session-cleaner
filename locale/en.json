@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Archived session cleaner",
+    "description": "Permanently delete one archived session at a time from its “More” menu using “Delete permanently…”. Each deletion requires confirmation, removes that session’s JSONL history and workspace membership, and cannot be undone from DSH. Project files and other sessions are not deleted. Supports the JSONL backend only and requires explicit user action."
+  }
+}
