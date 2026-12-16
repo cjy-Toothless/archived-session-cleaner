@@ -1,9 +1,10 @@
 /**
  * Version-pinned adapter for releasing one quiescent, archived resident Agent.
  *
- * DSH 0.3.0-rc.2 keeps a Web-resumed Agent alive for the Host lifetime. Its
- * public Agent registry exposes no per-Agent release method, but AgentLoop
- * registers the exact teardown as a labeled SessionController effect:
+ * The supported DSH 0.3.0-rc.3 keeps a Web-resumed Agent alive after its
+ * Session is archived. Its public Agent registry exposes no per-Agent release
+ * method, and AgentHandle belongs to its creator, but AgentLoop registers the
+ * exact teardown as a labeled SessionController effect:
  * `agentLoop.lifecycle(<sessionId>)`. Disposing that one effect runs the normal
  * AgentLoop teardown (quiescence, scope unwind, write-handle drain/close,
  * registry detach, ownership untrack). This adapter fails closed when the

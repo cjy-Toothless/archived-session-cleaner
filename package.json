@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-archived-session-cleaner",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Permanently delete individual archived sessions and their workspace metadata from DeepSeek Harness.",
   "license": "MIT",
@@ -22,11 +22,11 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test test/client.test.js test/cleaner.test.js test/resident.test.js test/rpc.test.js",
+    "test": "node --test test/client.test.js test/cleaner.test.js test/manifest.test.js test/resident.test.js test/rpc.test.js",
     "test:real": "node scripts/run-real-backend.mjs"
   },
   "engines": {
-    "dsh": "0.3.0-rc.2"
+    "dsh": "0.3.0-rc.3"
   },
   "dsh": {
     "bundle": {
