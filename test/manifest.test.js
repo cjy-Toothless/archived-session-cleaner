@@ -6,8 +6,8 @@ const manifest = JSON.parse(await readFile(new URL('../package.json', import.met
 
 test('manifest pins the verified DSH release and loads no third-party runtime dependency', () => {
   assert.equal(manifest.name, '@local/dsh-archived-session-cleaner')
-  assert.equal(manifest.version, '1.0.2')
-  assert.equal(manifest.engines.dsh, '0.3.0-rc.3')
+  assert.equal(manifest.version, '1.0.3')
+  assert.equal(manifest.engines.dsh, '0.3.0-rc.4')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(manifest.dsh.client.immediately, true)
   assert.deepEqual(manifest.dsh.client.inject, [
