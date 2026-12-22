@@ -16,7 +16,6 @@ import { resolveRoot, statePathsForRoot } from '../src/path-safety.js'
 const require = createRequire(import.meta.url)
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const workspace = resolve(project, '..')
-const base = join(workspace, 'DataCache', 'archived-session-cleaner-real')
 const installDir = process.env.DSH_INSTALL_DIR
 if (!installDir) throw new Error('DSH_INSTALL_DIR is required')
 
@@ -27,6 +26,11 @@ function packageEntry(name) {
 
 const { Context } = await import(packageEntry('@deepseek-ai/cordis'))
 const { JsonlSessionPersistence } = await import(packageEntry('@deepseek-ai/dsh-session-persistence-jsonl'))
+
+const cacheRoot = join(workspace, 'DataCache')
+await mkdir(cacheRoot, { recursive: true })
+// Own a unique parent for this run so cleanup can never touch another clone or test.
+const base = await mkdtemp(join(cacheRoot, 'archived-session-cleaner-real-'))
 
 async function exists(path) {
   try { await access(path); return true } catch { return false }
@@ -39,7 +43,6 @@ function sha256(bytes) {
 const tick = () => new Promise(resolveTurn => setImmediate(resolveTurn))
 
 async function runCompression(compression) {
-  await mkdir(base, { recursive: true })
   const root = await mkdtemp(join(base, `real-${compression}-`))
   const ctx = new Context()
   const persistence = new JsonlSessionPersistence(ctx, { root, compression })

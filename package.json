@@ -3,7 +3,22 @@
   "version": "1.0.3",
   "private": true,
   "description": "Permanently delete individual archived sessions and their workspace metadata from DeepSeek Harness.",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "archived-sessions",
+    "cleanup"
+  ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cjy-Toothless/archived-session-cleaner.git"
+  },
+  "homepage": "https://github.com/cjy-Toothless/archived-session-cleaner#readme",
+  "bugs": {
+    "url": "https://github.com/cjy-Toothless/archived-session-cleaner/issues"
+  },
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -19,11 +34,16 @@
     "locale/*.json",
     "icon.svg",
     "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
     "LICENSE"
   ],
   "scripts": {
     "test": "node --test test/client.test.js test/cleaner.test.js test/manifest.test.js test/resident.test.js test/rpc.test.js",
-    "test:real": "node scripts/run-real-backend.mjs"
+    "test:real": "node scripts/run-real-backend.mjs",
+    "build:release": "node scripts/build-release.mjs"
   },
   "engines": {
     "dsh": "0.3.0-rc.4"

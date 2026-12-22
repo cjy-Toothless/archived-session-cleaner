@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const executable = process.env.DSH_NODE_EXECUTABLE
 if (!executable) {
-  console.error('DSH_NODE_EXECUTABLE is not set. Run this from a DSH-launched shell on the pinned development machine.')
+  console.error('DSH_NODE_EXECUTABLE is not set. Run this from a DSH 0.3.0-rc.4-launched shell with DSH_INSTALL_DIR available.')
   process.exit(2)
 }
 const child = spawn(executable, [join(dirname(fileURLToPath(import.meta.url)), 'real-backend-integration.mjs')], {
